@@ -30,14 +30,30 @@ footer{padding:0 0 36px;font-size:.91rem;color:var(--muted)}footer p{margin:.55r
 [hidden]{display:none!important}.level-b [data-level="d"],.level-d [data-level="b"]{display:none}.level-b .focus,.level-d .focus{grid-template-columns:1fr}.top-link{font-size:.85rem;margin-top:10px;display:inline-block}
 @media(max-width:650px){header{padding:25px 0}.control-row{gap:.55rem 1rem}.control-row label:first-child{width:100%}.focus{grid-template-columns:1fr}.set{grid-template-columns:1fr}.era-head{gap:10px}.wrap{padding-inline:14px}main{padding-block:12px 2rem!important}article{padding:15px;margin-bottom:12px}.items{gap:5px}.q{font-size:.85rem}td,th{padding:5px;font-size:.85rem}.jump{gap:.7rem}.control-row select{margin-left:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media print{body{background:#fff;font-size:10pt}.wrap{max-width:none;padding:0}header{background:none;color:var(--ink);padding:0 0 8pt}header p{color:var(--ink)}.controls,.jump,.top-link{display:none!important}main{padding:0!important}article{border:0;padding:10pt 0;margin:0;break-before:page}article:first-child{break-before:auto}.q{border:0;padding:0}.era-head,.set,.focus p{break-inside:avoid}a{color:inherit}#archive{break-before:page}footer{padding:0}details::details-content{display:block;content-visibility:visible}}</style></head>
-<body><header><div class="wrap"><nav aria-label="학습표 목차" class="jump"><a href="#controls">시대별 학습</a><a href="#archive">회차별 문제지·정답</a></nav><h1>한능검 시대별 학습표</h1>
-<p>선사 시대부터 현대까지, 같은 시대의 EBS 강의와 기본·심화 기출을 함께 공부하세요. COMCBT 제47~80회 기본 22회분과 심화 34회분, 총 2,800문항을 담았습니다.</p></div></header>
-<div class="controls" id="controls"><div class="wrap control-row"><label for="era">시대 이동 <select id="era"><option value="">시대를 선택하세요</option><option value="era-1">선사 시대와 초기 국가</option><option value="era-2">삼국과 가야</option><option value="era-3">삼국 통일과 남북국·후삼국</option><option value="era-4">고려와 조선 건국 직전</option><option value="era-5">조선 전기와 양란</option><option value="era-6">조선 후기</option><option value="era-7">개항과 대한제국</option><option value="era-8">일제강점기와 독립운동</option><option value="era-9">광복·정부 수립과 6·25 전쟁</option><option value="era-10">민주화와 경제·남북 관계</option><option value="era-11">여러 시대를 잇는 주제</option></select></label>
-<label for="level">시험 <select id="level"><option value="">기본·심화 전체</option><option value="b">기본만</option><option value="d">심화만</option></select></label>
-<label for="round">회차 <select id="round"><option value="recent">77~80회 · 2026년</option><option value="all">47~80회 전체</option></select></label>
-<label><input type="checkbox" id="topics" checked> 문항 주제 표시</label></div><div class="wrap"><p id="filter-summary" class="filter-summary" role="status"></p></div></div>
-<main class="wrap"><p class="guide">회차를 선택하면 각 시대의 해당 문항을 볼 수 있습니다. 회차 이름은 COMCBT 문제지·정답으로, 문항 번호는 개별 문제로 연결됩니다. 79회 개별 문항은 기출콕을 엽니다. 먼저 풀려면 ‘문항 주제 표시’를 해제하세요.</p>
+@media print{body{background:#fff;font-size:10pt}.wrap{max-width:none;padding:0}header{background:none;color:var(--ink);padding:0 0 8pt}header p{color:var(--ink)}.controls,.jump,.top-link{display:none!important}main{padding:0!important}article{border:0;padding:10pt 0;margin:0;break-before:page}article:first-child{break-before:auto}.q{border:0;padding:0}.era-head,.set,.focus p{break-inside:avoid}a{color:inherit}#archive{break-before:page}footer{padding:0}details::details-content{display:block;content-visibility:visible}}</style><link rel="stylesheet" href="assets/study.css"></head>
+<body>
+<header class="site-header"><div class="wrap site-bar">
+<a class="site-brand" href="#home">한능검 학습실</a>
+<nav class="site-nav" aria-label="주 메뉴">
+<a data-section="home" href="#home">시대 목록</a>
+<a data-section="practice" href="#practice/b/1/0">문제 풀이</a>
+<a data-section="archive" href="#archive">회차 자료</a>
+</nav></div></header>
+<main class="wrap">
+<section id="home-page" aria-labelledby="home-title">
+<div class="hero">
+<div><h1 id="home-title">시대별 강의와 문제 풀이</h1><p>선사 시대부터 현대까지 핵심 개념을 읽고, 같은 시대의 문제를 바로 풀어 보세요.</p></div>
+<div class="home-actions"><a class="action action-primary" href="#lesson/1">선사 시대부터 학습</a></div>
+</div>
+<h2>시대별 강의</h2><div class="era-list" id="era-list"></div>
+</section>
+<section id="lesson-page" hidden aria-label="시대별 강의">
+<div class="page-nav lesson-toolbar"><a href="#home">← 시대 목록</a><label for="era">시대 이동 <select id="era"></select></label></div>
+<div class="page-nav" id="lesson-nav" aria-label="이전과 다음 시대"></div>
+<div class="controls" id="controls"><div class="wrap control-row">
+<label for="level">시험 <select id="level"><option value="">기본·심화 전체</option><option value="b">기본</option><option value="d">심화</option></select></label>
+<label for="round">회차 <select id="round"><option value="recent">77~80회</option><option value="all">47~80회 전체</option></select></label>
+</div></div>
 <article id="era-1" aria-labelledby="title-1">
 <div class="era-head"><div><h2 id="title-1">선사 시대와 초기 국가</h2><p class="period">구석기 시대부터 삼한까지</p></div>
 <div class="courses"><a href="https://mid.ebs.co.kr/course/view?courseId=10204061" target="_blank" rel="noopener" data-level="b">EBS 기본 1–2강 ↗</a><a href="https://mid.ebs.co.kr/course/view?courseId=10204060" target="_blank" rel="noopener" data-level="d">EBS 심화 1–2강 ↗</a></div></div>
@@ -415,7 +431,32 @@ footer{padding:0 0 36px;font-size:.91rem;color:var(--muted)}footer p{margin:.55r
 <a href="https://www.comcbt.com/cbt/problem/16885/50/" target="_blank" rel="noopener" class="q" data-number="50" aria-label="심화 80회 50번 문항"><span class="num">50번</span><span class="topic">진주 지역사와 임술 농민 봉기</span></a></div></div></div>
 <a href="#controls" class="top-link">시대 선택으로 돌아가기 ↑</a>
 </article>
-<section id="archive"><h2>회차별 문제지와 정답</h2><p>기본·심화 체계가 시작된 47회부터 두 게시판에서 확인한 80회까지의 원문입니다. 기본 22회분, 심화 34회분이며 ‘—’는 해당 기본 게시글이 없다는 뜻입니다. 위의 회차 선택 메뉴에서 이 문제들을 시대별로 볼 수 있습니다.</p><details open><summary>2026년 · 제77회–제80회</summary><table><thead><tr><th>회차</th><th>시행일</th><th>기본</th><th>심화</th></tr></thead><tbody><tr><th scope="row">제80회</th><td>2026.10.17</td><td>—</td><td><a href="https://www.comcbt.com/xe/k1/10208183" target="_blank" rel="noopener" aria-label="제80회 심화 문제지와 정답">심화 원문</a></td></tr>
+</section>
+<section id="quiz-page" hidden aria-labelledby="quiz-title">
+<div class="quiz-head">
+<div><a id="quiz-back" class="exam-link" href="#home">← 이 시대의 강의</a><h2 id="quiz-title"></h2><p id="quiz-subtitle"></p></div>
+</div>
+<div id="quiz-grid">
+<section id="paper-panel" class="quiz-panel" hidden aria-label="원본 기출 시험지">
+<h3>원본 시험지</h3>
+<p class="note">국사편찬위원회 출제 · PDF를 이 탭에서 열어 문제와 선택지를 확인하세요.</p>
+<div class="file-controls"><a id="download-paper" href="#archive" target="_blank" rel="noopener">문제지 받기 ↗</a><a id="paper-origin" href="#archive" target="_blank" rel="noopener">회차 자료 ↗</a></div>
+<div class="file-controls"><label for="paper-input">PDF 파일 선택</label><input id="paper-input" type="file" accept="application/pdf,.pdf"><a id="pdf-open" target="_blank" rel="noopener" hidden>PDF 새 창 ↗</a></div>
+<p id="pdf-status" class="note" role="status"></p>
+<p id="pdf-empty" class="pdf-empty">해당 회차의 문제지 PDF를 선택하면 여기에 표시됩니다. 첨부한 시험지는 이 탭에서 다음 문제에도 계속 열립니다.</p>
+<div class="pdf-tools" id="pdf-tools" hidden>
+<button type="button" class="action" id="pdf-previous">이전 쪽</button><span id="pdf-page-label"></span><button type="button" class="action" id="pdf-next">다음 쪽</button>
+</div>
+<div class="pdf-canvas-box" id="pdf-canvas-box" hidden><canvas id="pdf-canvas" role="img" aria-label="원본 PDF 페이지"></canvas></div>
+<iframe class="pdf-view" id="pdf-frame" title="원본 PDF 시험지" hidden></iframe>
+</section>
+<section class="quiz-panel" aria-label="문제 답안과 해설">
+<form id="answer-form"></form>
+</section>
+</div>
+<nav class="page-nav quiz-nav" id="quiz-nav" aria-label="이전과 다음 문제"></nav>
+</section>
+<section id="archive"><h2>회차별 문제지와 정답</h2><p>기본·심화 체계가 시작된 47회부터 두 게시판에서 확인한 80회까지의 원문입니다. 기본 22회분, 심화 34회분이며 ‘—’는 해당 기본 게시글이 없다는 뜻입니다. 시대별 강의 페이지에서는 문항을 골라 풀고 답을 확인할 수 있습니다.</p><details open><summary>2026년 · 제77회–제80회</summary><table><thead><tr><th>회차</th><th>시행일</th><th>기본</th><th>심화</th></tr></thead><tbody><tr><th scope="row">제80회</th><td>2026.10.17</td><td>—</td><td><a href="https://www.comcbt.com/xe/k1/10208183" target="_blank" rel="noopener" aria-label="제80회 심화 문제지와 정답">심화 원문</a></td></tr>
 <tr><th scope="row">제79회</th><td>2026.08.09</td><td><a href="https://www.comcbt.com/xe/mc/10156847" target="_blank" rel="noopener" aria-label="제79회 기본 문제지와 정답">기본 원문</a></td><td><a href="https://www.comcbt.com/xe/k1/10156819" target="_blank" rel="noopener" aria-label="제79회 심화 문제지와 정답">심화 원문</a></td></tr>
 <tr><th scope="row">제78회</th><td>2026.05.23</td><td>—</td><td><a href="https://www.comcbt.com/xe/k1/10057911" target="_blank" rel="noopener" aria-label="제78회 심화 문제지와 정답">심화 원문</a></td></tr>
 <tr><th scope="row">제77회</th><td>2026.02.07</td><td><a href="https://www.comcbt.com/xe/mc/9815262" target="_blank" rel="noopener" aria-label="제77회 기본 문제지와 정답">기본 원문</a></td><td><a href="https://www.comcbt.com/xe/k1/9815241" target="_blank" rel="noopener" aria-label="제77회 심화 문제지와 정답">심화 원문</a></td></tr></tbody></table></details>
@@ -502,109 +543,8 @@ footer{padding:0 0 36px;font-size:.91rem;color:var(--muted)}footer p{margin:.55r
   "d75": {"id":"16523","eras":[1,1,2,2,2,3,3,3,2,3,4,4,4,4,4,4,4,4,5,5,5,5,5,6,6,6,6,7,7,7,7,7,7,8,8,8,8,11,8,8,8,8,8,8,9,9,10,10,10,11],"topics":["청동기와 송국리형 토기","위만 조선의 시기","신라 왕릉의 출토품","대가야와 지산동 고분군","고구려의 관제와 경제","혜공왕 피살 이후의 신라","천리장성과 연개소문의 정변","발해의 독자 연호","부여의 백제 유산","공산 전투 이후의 후삼국","고려 성종과 지방관 파견","삼별초와 대몽 항쟁","최충의 교육 활동","묘청의 서경 천도 운동","홍건적의 침입과 고려 말","고려의 경제와 화폐","고려의 과학과 기술","고려의 불교 문화유산","제1차 왕자의 난","사헌부의 감찰","조선 전기와 여진","을사사화의 시기","병자호란과 삼학사","영조와 이인좌의 난","정조의 장용영","조선 후기의 경제","순조와 세도 정치","갑신정변과 급진 개화파","동학 농민 운동과 최시형","러일 전쟁과 포츠머스 조약","최익현의 왜양일체론","보안회의 토지 수호 운동","안중근의 하얼빈 의거","헌병 경찰과 태형","관동 대지진과 그 이후","3·1 운동과 파리 강화 회의","박상진과 대한 광복회","개항부터 제헌 헌법까지의 문서","멕시코 한인 이주와 민족 운동","암태도 소작 쟁의 이후","조선어 학회와 맞춤법","일제강점기의 대중문화","충칭과 한국광복군","전시 총동원과 금속류 공출","김구의 성명과 총선거","발췌 개헌과 부산 정치 파동","유신 체제의 노동 운동","6월 민주 항쟁","김영삼 정부의 개혁","제주도 지역사"]},
   "d76": {"id":"16545","eras":[1,1,2,2,3,3,3,3,3,4,4,4,4,4,4,4,4,4,5,5,5,5,6,6,6,6,6,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,9,9,11,10,10,10,11],"topics":["구석기 전곡리 유적","초기 고구려의 관등과 서옥제","삼국의 주요 사건 순서","백제 금동 대향로","통일 신라의 촌락 문서","신문왕의 제도 정비","의상과 화엄 사상","발해 왕자 대봉예","신라 하대 사건의 순서","견훤의 귀순과 후삼국 통일","예종의 관학 진흥","최우와 삼별초","고려의 대외 무역","고려의 정변과 사건 순서","개경의 유적","김윤후와 충주성 전투","고려의 상형 청자","충렬왕과 원 간섭기","세종과 박연의 아악 정비","연산군과 중종반정","임진왜란과 이치 전투","홍문관의 역할","김육과 대동법 확대","이익의 한전론","영조의 한양 정비","신유박해기 사회","신윤복의 월하정인","강화도 조약과 위정척사","경복궁 중건과 병인양요","조청 상민 수륙 무역 장정","동학 농민 운동","독립 협회의 공개 토론회","광무개혁과 황제권","개항기 교육·의료·문화 시설","을사늑약과 통감부","조선 태형령과 헌병 경찰","제2차 조선 교육령","김원봉과 의열단","조만식과 물산 장려 운동","근우회의 여성 운동","대한민국 임시 정부의 활동","전시 동원과 여자 정신 근로령","일제강점기의 일상과 문화","광복 직후 건국 준비 위원회","제주 4·3 사건","내포의 역사와 문화유산","대한민국 개헌의 순서","박정희 정부의 경제 개발","노태우 정부의 북방 정책","역대 군주의 독자 연호"]}
 }</script>
-<script>
-const navigation = document.getElementById('era');
-const level = document.getElementById('level');
-const round = document.getElementById('round');
-const topics = document.getElementById('topics');
-const filterSummary = document.getElementById('filter-summary');
-const archiveRows = [...document.querySelectorAll('#archive tbody tr')];
-const olderExams = JSON.parse(document.getElementById('older-question-data').textContent);
-const units = [...document.querySelectorAll('article')].map(article => ({
-  number: Number(article.id.slice(4)),
-  practice: article.querySelector('.practice'),
-  count: article.querySelector('.count'),
-}));
-
-const papers = new Map();
-for (const row of archiveRows) {
-  const number = Number(row.cells[0].textContent.match(/\d+/)[0]);
-  for (const [index, code] of [[2, 'b'], [3, 'd']]) {
-    const link = row.cells[index].querySelector('a');
-    if (link) papers.set(code + number, link.href);
-  }
-  round.add(new Option('제' + number + '회 · ' + row.cells[1].textContent, String(number)));
-}
-
-function externalLink(label, url) {
-  const link = document.createElement('a');
-  link.textContent = label;
-  link.href = url;
-  link.target = '_blank';
-  link.rel = 'noopener';
-  return link;
-}
-
-for (const [key, exam] of Object.entries(olderExams)) {
-  const kind = key[0] === 'b' ? '기본' : '심화';
-  const label = kind + ' ' + key.slice(1) + '회';
-  const groups = new Map();
-  for (const [index, era] of exam.eras.entries()) {
-    if (!groups.has(era)) {
-      const section = document.createElement('div');
-      section.className = 'set';
-      section.dataset.set = key;
-      section.dataset.level = key[0];
-      const name = document.createElement('h4');
-      const source = externalLink(label, papers.get(key));
-      source.title = label + ' COMCBT 문제지·정답';
-      name.append(source);
-      const items = document.createElement('div');
-      items.className = 'items';
-      section.append(name, items);
-      units[era - 1].practice.append(section);
-      groups.set(era, items);
-    }
-    const number = index + 1;
-    const question = externalLink(number + '번', 'https://www.comcbt.com/cbt/problem/' + exam.id + '/' + number + '/');
-    question.className = 'q';
-    question.dataset.number = number;
-    question.setAttribute('aria-label', label + ' ' + number + '번 문항');
-    if (exam.topics?.[index]) {
-      const topic = document.createElement('span');
-      topic.className = 'topic';
-      topic.textContent = exam.topics[index];
-      question.append(topic);
-    }
-    groups.get(era).append(question);
-  }
-}
-
-for (const unit of units) {
-  unit.sets = [...unit.practice.querySelectorAll('.set')].sort((first, second) => {
-    const a = first.dataset.set;
-    const b = second.dataset.set;
-    return Number(b.slice(1)) - Number(a.slice(1)) || a.localeCompare(b);
-  });
-  unit.practice.append(...unit.sets);
-}
-
-navigation.addEventListener('change', () => {
-  if (navigation.value) document.getElementById(navigation.value).scrollIntoView();
-});
-function updateView() {
-  document.body.classList.toggle('level-b', level.value === 'b');
-  document.body.classList.toggle('level-d', level.value === 'd');
-  document.body.classList.toggle('hide-topics', !topics.checked);
-  let total = 0;
-  for (const unit of units) {
-    let count = 0;
-    for (const set of unit.sets) {
-      const number = set.dataset.set.slice(1);
-      const roundMatches = round.value === 'all'
-        || round.value === number
-        || (round.value === 'recent' && Number(number) >= 77);
-      set.hidden = !roundMatches || Boolean(level.value && set.dataset.level !== level.value);
-      if (!set.hidden) count += set.querySelectorAll('.q').length;
-    }
-    unit.count.textContent = count ? count + '문항' : '해당 문항 없음';
-    total += count;
-  }
-  filterSummary.textContent = total
-    ? '선택한 범위에 ' + total.toLocaleString('ko-KR') + '문항'
-    : '선택한 회차에 해당 시험 자료가 없습니다.';
-}
-level.addEventListener('change', updateView);
-round.addEventListener('change', updateView);
-topics.addEventListener('change', updateView);
-updateView();</script></body></html>
+<script src="assets/lessons.js"></script>
+<script src="assets/practice-data.js"></script>
+<script src="assets/exam-data.js"></script>
+<script src="assets/study-app.js"></script>
+</body></html>

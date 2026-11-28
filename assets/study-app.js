@@ -7,6 +7,7 @@ const older = JSON.parse(byId('older-question-data').textContent);
 const archive = byId('archive');
 const levelFilter = byId('level');
 const roundFilter = byId('round');
+const kindFilter = byId('question-kind');
 const units = [...document.querySelectorAll('article[id^="era-"]')].map((article, index) => ({
   era: index + 1,
   article,
@@ -15,17 +16,15 @@ const units = [...document.querySelectorAll('article[id^="era-"]')].map((article
   practice: article.querySelector('.practice'),
   slots: [],
 }));
-const papers = new Map();
 const originals = new Map();
-const pdfs = new Map();
-const officialKeys = window.examAnswers || {};
-const pdfLinks = window.examPdfLinks || {};
+const nativeQuestions = window.nativeQuestions || {};
+const officialAnswers = window.examAnswers || {};
 const practiceBank = window.practiceBank || { b: [], d: [] };
 const studyNotes = window.historyLessons || [];
 let current = null;
-let generation = 0;
-let renderTask = null;
-let pdfRuntime;
+let paperModule;
+let paperLoading;
+let routeVersion = 0;
 
 function readStorage(key) {
   try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
@@ -46,12 +45,6 @@ function link(text, href, className) {
   a.href = href;
   return a;
 }
-function sourceLink(text, href, className) {
-  const a = link(text, href, className);
-  a.target = '_blank';
-  a.rel = 'noopener';
-  return a;
-}
 function button(text, action, className = 'action') {
   const el = node('button', text, className);
   el.type = 'button';
@@ -60,15 +53,11 @@ function button(text, action, className = 'action') {
 }
 const lessonHref = era => '#lesson/' + era;
 const practiceHref = (level, era, index = 0) => '#practice/' + level + '/' + era + '/' + index;
-const examHref = q => '#exam/' + q.era + '/' + q.key + '/' + q.number;
+const examHref = (q, mode = 'exam') => '#' + mode + '/' + q.era + '/' + q.key + '/' + q.number;
 
 for (const row of archive.querySelectorAll('tbody tr')) {
   const number = row.cells[0].textContent.match(/\d+/)[0];
-  for (const [column, code] of [[2, 'b'], [3, 'd']]) {
-    const a = row.cells[column].querySelector('a');
-    if (a) papers.set(code + number, a.href);
-  }
-  roundFilter.add(new Option('제' + number + '회 · ' + row.cells[1].textContent, number));
+  roundFilter.add(new Option('제' + number + '회', number));
 }
 
 function addOriginal(unit, key, number, topic) {
@@ -107,8 +96,8 @@ for (const unit of units) {
     link('심화 연습', practiceHref('d', unit.era), 'action')
   );
   unit.practice.before(actions);
-  unit.practice.querySelector('h3').textContent = '기출문제';
-  unit.practice.append(node('p', '회차를 골라 문항을 여세요. PDF로 원본을 보고 이 화면에서 답을 기록할 수 있습니다.', 'route-hint'));
+  unit.routeHint = node('p', '', 'route-hint');
+  unit.practice.append(unit.routeHint);
   unit.groups = node('div');
   unit.practice.append(unit.groups);
 }
@@ -118,13 +107,17 @@ function filtered(unit) {
   return unit.slots.filter(q => {
     const dateMatches = roundFilter.value === 'all' || q.key.slice(1) === roundFilter.value
       || (roundFilter.value === 'recent' && +q.key.slice(1) >= 77);
-    return dateMatches && (!levelFilter.value || q.key[0] === levelFilter.value);
+    return dateMatches && (!levelFilter.value || q.key[0] === levelFilter.value)
+      && (kindFilter.value === 'exam' || Boolean(nativeQuestions[q.key]?.[q.number]));
   });
 }
 
 function renderQuestionIndex(unit) {
   const questions = filtered(unit);
+  const originalMode = kindFilter.value === 'exam';
+  unit.practice.querySelector('h3').textContent = originalMode ? '기출 원본' : '기출 주제 연습';
   unit.practice.querySelector('.count').textContent = questions.length + '문항';
+  unit.routeHint.textContent = originalMode ? '문항 번호를 누르면 학습실에서 원본 시험지가 열립니다.' : '기출 주제로 직접 만든 지문과 보기입니다.';
   unit.groups.replaceChildren();
   if (!questions.length) unit.groups.append(node('p', '선택한 조건에 해당하는 문항이 없습니다.', 'note'));
   let key, items;
@@ -133,13 +126,13 @@ function renderQuestionIndex(unit) {
       key = q.key;
       const set = node('div', '', 'set');
       const header = node('h4');
-      header.append(sourceLink(paperLabel(key), papers.get(key)));
+      header.textContent = paperLabel(key);
       items = node('div', '', 'items');
       set.append(header, items);
       unit.groups.append(set);
     }
-    const a = link(q.number + '번', examHref(q), 'q');
-    a.setAttribute('aria-label', paperLabel(key) + ' ' + q.number + '번 풀기');
+    const a = link(q.number + '번', examHref(q, kindFilter.value), 'q');
+    a.setAttribute('aria-label', paperLabel(key) + ' ' + q.number + '번 ' + (originalMode ? '원본 풀기' : '주제 연습'));
     items.append(a);
   }
 }
@@ -174,6 +167,7 @@ function updateIndex() {
 }
 roundFilter.addEventListener('change', updateIndex);
 levelFilter.addEventListener('change', updateIndex);
+kindFilter.addEventListener('change', updateIndex);
 byId('era').addEventListener('change', event => { location.hash = lessonHref(+event.target.value); });
 
 function browsingLinks(previous, next, unit) {
@@ -184,16 +178,13 @@ function browsingLinks(previous, next, unit) {
   );
 }
 
-function examCorrect(key, number) {
-  return officialKeys[key][number - 1] - 1;
-}
-
-function answerPanel({ id, prompt, options, correct, note }) {
+function answerPanel({ id, prompt, passage, options, correct, note }) {
   const form = byId('answer-form');
   const saved = attempts[id];
   const graded = Number.isInteger(saved?.selected);
   const field = node('fieldset');
   field.append(node('legend', prompt));
+  if (passage) field.append(node('p', passage, 'question-passage'));
   const choices = node('div', '', 'answers');
   const symbols = ['①', '②', '③', '④', '⑤'];
   options.forEach((option, index) => {
@@ -204,8 +195,11 @@ function answerPanel({ id, prompt, options, correct, note }) {
     radio.value = index;
     radio.checked = saved?.selected === index;
     radio.disabled = Boolean(graded);
-    if (graded && index === correct) label.classList.add('correct-choice');
-    if (graded && saved.selected === index && index !== correct) label.classList.add('wrong-choice');
+    if (graded) {
+      const accepted = index === correct || (correct < 0 && radio.checked);
+      if (accepted) label.classList.add('correct-choice');
+      if (radio.checked && !accepted) label.classList.add('wrong-choice');
+    }
     label.append(radio, node('span', option ? symbols[index] + ' ' + option : symbols[index] + '번'));
     choices.append(label);
   });
@@ -217,14 +211,14 @@ function answerPanel({ id, prompt, options, correct, note }) {
   if (graded) {
     const right = correct < 0 || saved.selected === correct;
     feedback.classList.toggle('is-wrong', !right);
-    const result = correct < 0 ? '공식 정답표에 정답 없음으로 표시된 전원 정답 문항입니다.' :
+    const result = correct < 0 ? '공식 정답표에서 전원 정답으로 인정한 문항입니다.' :
       (right ? '정답입니다.' : '틀렸습니다.') + ' 정답 ' + symbols[correct];
     feedback.append(node('strong', result, 'result-line'));
     for (const paragraph of note) feedback.append(node('p', paragraph));
     actions.append(button('다시 풀기', () => {
       delete attempts[id];
       saveStorage('hanneung-attempts-v1', attempts);
-      renderRoute(false);
+      answerPanel({ id, prompt, passage, options, correct, note });
       form.querySelector('input')?.focus();
     }));
   } else {
@@ -241,7 +235,7 @@ function answerPanel({ id, prompt, options, correct, note }) {
     if (selected === null) return;
     attempts[id] = { selected: +selected };
     saveStorage('hanneung-attempts-v1', attempts);
-    answerPanel({ id, prompt, options, correct, note });
+    answerPanel({ id, prompt, passage, options, correct, note });
     const result = form.querySelector('.feedback');
     if (!result.hidden) {
       result.tabIndex = -1;
@@ -250,13 +244,14 @@ function answerPanel({ id, prompt, options, correct, note }) {
   };
 }
 
-function resetQuiz(title, subtitle, era, isExam) {
+function resetQuiz(title, subtitle, era, withPaper = false) {
   byId('quiz-page').hidden = false;
   byId('quiz-title').textContent = title;
   byId('quiz-subtitle').textContent = subtitle;
   byId('quiz-back').href = lessonHref(era);
-  byId('quiz-grid').classList.toggle('quiz-grid', isExam);
-  byId('paper-panel').hidden = !isExam;
+  byId('quiz-mode-action').replaceChildren();
+  byId('paper-panel').hidden = !withPaper;
+  byId('question-layout').classList.toggle('with-paper', withPaper);
   document.title = title + ' · 한능검 학습실';
   makeTitle(byId('quiz-title'));
 }
@@ -266,7 +261,7 @@ function showPractice(level, era, index) {
   const questions = practiceBank[level]?.filter(q => q.era === era);
   const q = questions?.[index];
   if (!unit || !q) return false;
-  resetQuiz(levelText[level] + ' 연습문제', unit.title + ' · ' + (index + 1) + ' / ' + questions.length, era, false);
+  resetQuiz(levelText[level] + ' 연습문제', unit.title + ' · ' + (index + 1) + ' / ' + questions.length, era);
   answerPanel({
     id: 'practice:' + level + ':' + era + ':' + index,
     prompt: q.stem, options: q.options, correct: q.answer, note: [q.explanation],
@@ -280,176 +275,81 @@ function showPractice(level, era, index) {
   return true;
 }
 
-function originalReview(q, lecture) {
-  const facts = window.historyConceptFacts?.[q.era - 1] || [];
-  const matches = facts.filter(([terms]) => terms.some(term => q.topic.includes(term)));
-  return matches.length ? matches.map(([, explanation]) => explanation) : lecture;
+function openPaper(q) {
+  const version = routeVersion;
+  const status = byId('paper-status');
+  const retry = byId('paper-retry');
+  status.textContent = '원본 시험지를 불러오는 중입니다.';
+  byId('paper-controls').hidden = true;
+  byId('paper-stage').hidden = true;
+  retry.hidden = true;
+  paperLoading ??= import('./paper-viewer.mjs').then(module => {
+    paperModule = module;
+    return module;
+  }).catch(error => {
+    paperLoading = null;
+    throw error;
+  });
+  paperLoading.then(module => {
+    if (version === routeVersion) module.showPaper({ key: q.key, number: q.number, label: paperLabel(q.key) });
+  }).catch(() => {
+    if (version !== routeVersion) return;
+    status.textContent = '시험지 보기 기능을 불러오지 못했습니다.';
+    retry.hidden = false;
+    retry.onclick = () => openPaper(q);
+  });
 }
 
-function showExam(era, key, number) {
+function reviewNotes(q, authored) {
+  const facts = window.historyConceptFacts?.[q.era - 1] || [];
+  const review = facts.find(([terms]) => terms.some(term => q.topic.includes(term)));
+  const explanation = review?.[1] || authored?.[3] || studyNotes[q.era - 1]?.map(([, text]) => text).join(' ');
+  return ['출제 주제 · ' + q.topic, explanation].filter(Boolean);
+}
+
+function showExam(era, key, number, mode) {
   const q = originals.get(key + ':' + number);
   const unit = units[era - 1];
   if (!unit || q?.era !== era) return false;
-  const queue = unit.slots.filter(item => item.key === key);
-  const index = queue.indexOf(q);
-  resetQuiz(paperLabel(key) + ' · ' + number + '번', unit.title + ' · 이 회차의 시대별 문항 ' + (index + 1) + ' / ' + queue.length, era, true);
-  const options = Array(key[0] === 'b' ? 4 : 5).fill('');
-  const lecture = studyNotes[era - 1]?.map(([heading, text]) => heading + ' · ' + text) || [];
-  answerPanel({
-    id: 'exam:' + key + ':' + number, prompt: '답안 선택', options,
-    correct: examCorrect(key, number),
-    note: ['문항 주제 · ' + q.topic, ...originalReview(q, lecture)],
-  });
-  showPaper(q);
-  const chronological = units.flatMap(item => item.slots.filter(candidate => candidate.key === key));
+
+  const item = nativeQuestions[key]?.[number];
+  const original = mode === 'exam';
+  if (!original && !item) return false;
+  const title = paperLabel(key) + ' · ' + number + '번' + (original ? '' : ' 주제');
+  const chronological = units.flatMap(entry => entry.slots.filter(candidate =>
+    candidate.key === key && (original || nativeQuestions[key]?.[candidate.number])));
   const position = chronological.indexOf(q);
   const previous = chronological[position - 1];
   const next = chronological[position + 1];
-  browsingLinks(previous && examHref(previous), next && examHref(next), unit);
+  resetQuiz(title, unit.title + ' · ' + (original ? '실제 기출' : '자체 제작') + ' · ' + (position + 1) + ' / ' + chronological.length, era, original);
+  if (item) {
+    byId('quiz-mode-action').append(link(original ? '같은 주제 연습' : '기출 원본 보기',
+      examHref(q, original ? 'topic' : 'exam'), 'action'));
+  }
+
+  if (original) {
+    answerPanel({
+      id: 'exam:' + key + ':' + number,
+      prompt: '원본 시험지 답안 선택',
+      options: Array(key[0] === 'b' ? 4 : 5).fill(''),
+      correct: officialAnswers[key][number - 1] - 1,
+      note: reviewNotes(q, item),
+    });
+    openPaper(q);
+  } else {
+    const [prompt, options, correct, explanation, passage] = item;
+    answerPanel({
+      id: 'topic-practice-v1:' + key + ':' + number,
+      prompt, passage, options, correct, note: [explanation],
+    });
+  }
+  browsingLinks(previous && examHref(previous, mode), next && examHref(next, mode), unit);
   return true;
 }
 
-const pdfCdn = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/';
-function loadPdfRuntime() {
-  pdfRuntime ??= import(pdfCdn + 'build/pdf.min.mjs').then(runtime => {
-    runtime.GlobalWorkerOptions.workerSrc = pdfCdn + 'build/pdf.worker.min.mjs';
-    return runtime;
-  }).catch(error => {
-    pdfRuntime = null;
-    throw error;
-  });
-  return pdfRuntime;
-}
-
-function stopCanvasRender() {
-  renderTask?.cancel();
-  renderTask = null;
-}
-
-async function pdfPageFor(file, number) {
-  if (!file.numberMap) {
-    file.numberMap = Promise.all(Array.from({ length: file.document.numPages }, async (_, index) => {
-      const page = await file.document.getPage(index + 1);
-      const content = await page.getTextContent();
-      let line = '';
-      const found = [];
-      for (const item of content.items) {
-        if (typeof item.str !== 'string') continue;
-        line += item.str;
-        if (item.hasEOL) {
-          const match = line.match(/^\s*([1-9]|[1-4]\d|50)\s*\./);
-          if (match) found.push(+match[1]);
-          line = '';
-        }
-      }
-      const match = line.match(/^\s*([1-9]|[1-4]\d|50)\s*\./);
-      if (match) found.push(+match[1]);
-      return found;
-    })).catch(() => []);
-  }
-  const pages = await file.numberMap;
-  const matches = pages.flatMap((numbers, index) => numbers.includes(number) ? [index + 1] : []);
-  return matches.length === 1 ? matches[0] : 0;
-}
-
-async function paintPage(file, pageNumber, version) {
-  const page = await file.document.getPage(pageNumber);
-  if (version !== generation) return;
-  stopCanvasRender();
-  file.page = pageNumber;
-  const canvas = byId('pdf-canvas');
-  const base = page.getViewport({ scale: 1 });
-  const available = byId('pdf-canvas-box').clientWidth || 650;
-  const viewport = page.getViewport({ scale: Math.min(2.3, available * (window.devicePixelRatio || 1) / base.width) });
-  canvas.width = Math.ceil(viewport.width);
-  canvas.height = Math.ceil(viewport.height);
-  canvas.style.width = Math.min(available, base.width * 1.25) + 'px';
-  const task = page.render({ canvas, viewport });
-  renderTask = task;
-  byId('pdf-page-label').textContent = pageNumber + ' / ' + file.document.numPages + '쪽';
-  byId('pdf-previous').disabled = pageNumber <= 1;
-  byId('pdf-next').disabled = pageNumber >= file.document.numPages;
-  byId('pdf-previous').onclick = () => paintPage(file, file.page - 1, version).catch(() => nativePdf(file, version));
-  byId('pdf-next').onclick = () => paintPage(file, file.page + 1, version).catch(() => nativePdf(file, version));
-  try { await task.promise; } catch (error) {
-    if (error.name !== 'RenderingCancelledException') throw error;
-  }
-}
-
-function nativePdf(file, version) {
-  if (version !== generation) return;
-  byId('pdf-canvas-box').hidden = true;
-  byId('pdf-tools').hidden = true;
-  const frame = byId('pdf-frame');
-  frame.hidden = false;
-  frame.src = file.url + '#page=' + file.page;
-  byId('pdf-status').textContent = 'PDF에서 현재 문항 번호를 찾아 보세요.';
-}
-
-async function showAttachedPaper(q, file, version) {
-  byId('pdf-empty').hidden = true;
-  byId('pdf-status').textContent = '문제지를 여는 중입니다.';
-  byId('pdf-open').hidden = false;
-  byId('pdf-open').href = file.url;
-  try {
-    file.loading ??= Promise.all([loadPdfRuntime(), file.blob.arrayBuffer()]).then(([runtime, data]) =>
-      runtime.getDocument({
-        data,
-        cMapUrl: pdfCdn + 'cmaps/',
-        cMapPacked: true,
-        standardFontDataUrl: pdfCdn + 'standard_fonts/',
-        wasmUrl: pdfCdn + 'wasm/',
-      }).promise
-    );
-    file.document = await file.loading;
-    const found = await pdfPageFor(file, q.number);
-    if (version !== generation) return;
-    byId('pdf-status').textContent = found ? '문항 번호가 있는 쪽을 열었습니다.' : 'PDF에서 현재 문항 번호를 찾아 보세요.';
-    byId('pdf-canvas-box').hidden = false;
-    byId('pdf-tools').hidden = false;
-    await paintPage(file, found || file.page, version);
-  } catch {
-    nativePdf(file, version);
-  }
-}
-
-function showPaper(q) {
-  const version = generation;
-  const download = byId('download-paper');
-  download.href = pdfLinks[q.key] || papers.get(q.key);
-  download.textContent = pdfLinks[q.key] ? '공식 문제지 PDF 받기 ↗' : 'COMCBT 문제지 받기 ↗';
-  byId('paper-origin').href = papers.get(q.key);
-  byId('pdf-frame').hidden = true;
-  byId('pdf-frame').removeAttribute('src');
-  byId('pdf-canvas-box').hidden = true;
-  byId('pdf-tools').hidden = true;
-  byId('pdf-open').hidden = true;
-  byId('pdf-empty').hidden = false;
-  const file = pdfs.get(q.key);
-  byId('pdf-status').textContent = '';
-  if (file) showAttachedPaper(q, file, version);
-  const input = byId('paper-input');
-  input.value = '';
-  input.onchange = () => {
-    const blob = input.files[0];
-    if (!blob) return;
-    if (!blob.name.toLowerCase().endsWith('.pdf') && blob.type !== 'application/pdf') {
-      byId('pdf-status').textContent = 'PDF 문제지를 선택하세요.';
-      return;
-    }
-    if (file) {
-      URL.revokeObjectURL(file.url);
-      file.document?.destroy();
-    }
-    const attached = { blob, url: URL.createObjectURL(blob), page: 1 };
-    pdfs.set(q.key, attached);
-    renderRoute(false);
-  };
-}
-
 function renderRoute(move = true) {
-  generation++;
-  stopCanvasRender();
+  routeVersion++;
+  paperModule?.closePaper();
   const [mode, a, b, c] = location.hash.slice(1).split('/');
   for (const id of ['home-page', 'lesson-page', 'quiz-page', 'archive']) byId(id).hidden = true;
   for (const unit of units) unit.article.hidden = true;
@@ -462,14 +362,14 @@ function renderRoute(move = true) {
     current = { type: 'lesson', era: units[+a - 1] ? +a : (+mode.slice(4) || 1) };
     if (!units[current.era - 1]) current.era = 1;
     renderLesson(current.era);
-  } else if (!(mode === 'practice' && showPractice(a, +b, +c)) && !(mode === 'exam' && showExam(+a, b, +c))) {
+  } else if (!(mode === 'practice' && showPractice(a, +b, +c)) && !(['exam', 'topic'].includes(mode) && showExam(+a, b, +c, mode))) {
     current = { type: 'home' };
     byId('home-page').hidden = false;
     document.title = '한능검 학습실 · 시대별 강의와 문제 풀이';
     makeTitle(byId('home-title'));
   }
   const active = current.type === 'archive' ? 'archive' : current.type === 'lesson' ? 'lesson' :
-    ['practice', 'exam'].includes(current.type) ? 'practice' : 'home';
+    ['practice', 'exam', 'topic'].includes(current.type) ? 'practice' : 'home';
   for (const a of document.querySelectorAll('.site-nav a')) {
     if (a.dataset.section === active) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');

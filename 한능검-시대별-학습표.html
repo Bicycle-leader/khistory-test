@@ -42,8 +42,8 @@ footer{padding:0 0 36px;font-size:.91rem;color:var(--muted)}footer p{margin:.55r
 <main class="wrap">
 <section id="home-page" aria-labelledby="home-title">
 <div class="hero">
-<div><h1 id="home-title">시대별 강의와 문제 풀이</h1><p>선사 시대부터 현대까지 핵심 개념을 읽고, 같은 시대의 문제를 바로 풀어 보세요.</p></div>
-<div class="home-actions"><a class="action action-primary" href="#lesson/1">선사 시대부터 학습</a></div>
+<div><h1 id="home-title">시대별 강의와 문제 풀이</h1><p>선사 시대부터 현대까지 핵심 개념을 읽고, 국사편찬위원회 원본 시험지로 기출문제를 풀어 보세요.</p></div>
+<div class="home-actions"><a class="action action-primary" href="#lesson/1">선사 시대부터 학습</a><a class="action" href="#exam/1/b79/1">기출 원본 풀기</a></div>
 </div>
 <h2>시대별 강의</h2><div class="era-list" id="era-list"></div>
 </section>
@@ -51,6 +51,7 @@ footer{padding:0 0 36px;font-size:.91rem;color:var(--muted)}footer p{margin:.55r
 <div class="page-nav lesson-toolbar"><a href="#home">← 시대 목록</a><label for="era">시대 이동 <select id="era"></select></label></div>
 <div class="page-nav" id="lesson-nav" aria-label="이전과 다음 시대"></div>
 <div class="controls" id="controls"><div class="wrap control-row">
+<label for="question-kind">문제 <select id="question-kind"><option value="exam">기출 원본</option><option value="topic">기출 주제 연습</option></select></label>
 <label for="level">시험 <select id="level"><option value="">기본·심화 전체</option><option value="b">기본</option><option value="d">심화</option></select></label>
 <label for="round">회차 <select id="round"><option value="recent">77~80회</option><option value="all">47~80회 전체</option></select></label>
 </div></div>
@@ -435,20 +436,25 @@ footer{padding:0 0 36px;font-size:.91rem;color:var(--muted)}footer p{margin:.55r
 <section id="quiz-page" hidden aria-labelledby="quiz-title">
 <div class="quiz-head">
 <div><a id="quiz-back" class="exam-link" href="#home">← 이 시대의 강의</a><h2 id="quiz-title"></h2><p id="quiz-subtitle"></p></div>
+<div id="quiz-mode-action" class="actions"></div>
 </div>
-<div id="quiz-grid">
-<section id="paper-panel" class="quiz-panel" hidden aria-label="원본 기출 시험지">
-<h3>원본 시험지</h3>
-<p class="note">국사편찬위원회 출제 · PDF를 이 탭에서 열어 문제와 선택지를 확인하세요.</p>
-<div class="file-controls"><a id="download-paper" href="#archive" target="_blank" rel="noopener">문제지 받기 ↗</a><a id="paper-origin" href="#archive" target="_blank" rel="noopener">회차 자료 ↗</a></div>
-<div class="file-controls"><label for="paper-input">PDF 파일 선택</label><input id="paper-input" type="file" accept="application/pdf,.pdf"><a id="pdf-open" target="_blank" rel="noopener" hidden>PDF 새 창 ↗</a></div>
-<p id="pdf-status" class="note" role="status"></p>
-<p id="pdf-empty" class="pdf-empty">해당 회차의 문제지 PDF를 선택하면 여기에 표시됩니다. 첨부한 시험지는 이 탭에서 다음 문제에도 계속 열립니다.</p>
-<div class="pdf-tools" id="pdf-tools" hidden>
-<button type="button" class="action" id="pdf-previous">이전 쪽</button><span id="pdf-page-label"></span><button type="button" class="action" id="pdf-next">다음 쪽</button>
+<div class="question-layout" id="question-layout">
+<section class="quiz-panel" id="paper-panel" hidden aria-label="원본 시험지">
+<h3>원본 지문과 보기</h3>
+<p class="note" id="paper-source-note"></p>
+<p class="note">문항에 사용된 사진 등의 권리는 원저작자에게 있습니다.</p>
+<div class="paper-controls" id="paper-controls" hidden>
+<button class="action" type="button" id="paper-prev">이전 쪽</button>
+<label for="paper-page-input">쪽 <input type="number" id="paper-page-input" min="1" value="1" inputmode="numeric"></label>
+<span id="paper-page-count"></span>
+<button class="action" type="button" id="paper-next">다음 쪽</button>
+<button class="action" type="button" id="paper-zoom-out">축소</button>
+<span id="paper-zoom-label">100%</span>
+<button class="action" type="button" id="paper-zoom-in">확대</button>
 </div>
-<div class="pdf-canvas-box" id="pdf-canvas-box" hidden><canvas id="pdf-canvas" role="img" aria-label="원본 PDF 페이지"></canvas></div>
-<iframe class="pdf-view" id="pdf-frame" title="원본 PDF 시험지" hidden></iframe>
+<p class="note paper-status" id="paper-status" role="status"></p>
+<div class="paper-stage" id="paper-stage" tabindex="0" aria-label="스크롤 가능한 원본 시험지" hidden><canvas id="paper-canvas" role="img"></canvas></div>
+<button class="action" type="button" id="paper-retry" hidden>시험지 다시 열기</button>
 </section>
 <section class="quiz-panel" aria-label="문제 답안과 해설">
 <form id="answer-form"></form>
@@ -546,5 +552,6 @@ footer{padding:0 0 36px;font-size:.91rem;color:var(--muted)}footer p{margin:.55r
 <script src="assets/lessons.js"></script>
 <script src="assets/practice-data.js"></script>
 <script src="assets/exam-data.js"></script>
+<script src="assets/native-questions.js"></script>
 <script src="assets/study-app.js"></script>
 </body></html>

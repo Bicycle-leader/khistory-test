@@ -28,8 +28,15 @@ button:disabled{cursor:default;opacity:.50}
 .exam-link{font-size:.87rem}
 .quiz-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .quiz-head p{font-size:.89rem;color:var(--muted);margin-top:5px}
-.quiz-panel{background:white;border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,26px)}
-.quiz-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,1fr);gap:14px;align-items:start}
+.quiz-panel{min-width:0;background:white;border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,26px)}
+.question-layout,.quiz-nav{max-width:790px}
+.question-layout.with-paper{max-width:none;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,1fr);gap:14px;align-items:start}
+.paper-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:.83rem}
+.paper-controls input{width:3.4rem;padding:4px 5px;border:1px solid var(--line);border-radius:5px;font:inherit;color:var(--ink)}
+.paper-controls .action{padding:5px 8px}
+.paper-status{margin:7px 0}
+.paper-stage{width:100%;max-height:70vh;overflow:auto;background:#edf3ec;border:1px solid var(--line);border-radius:6px}
+.paper-stage canvas{display:block;max-width:none}
 .quiz-panel fieldset{border:0;margin:0;padding:0;min-inline-size:0}
 .quiz-panel legend{font-size:1.2rem;font-weight:750;padding:0;margin-bottom:14px}
 .answers{display:grid;gap:8px}
@@ -43,15 +50,9 @@ button:disabled{cursor:default;opacity:.50}
 .feedback p{margin-top:5px}
 .quiz-nav{margin:15px 0 0;justify-content:space-between}
 .quiz-source{font-size:.85rem;color:var(--muted);margin-top:8px}
-.file-controls{margin:12px 0;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.file-controls input{max-width:100%;font:inherit;font-size:.84rem}
-.pdf-view{height:clamp(22rem,72vh,49rem);width:100%;border:1px solid var(--line);border-radius:6px;background:#f0f4ef}
-.pdf-canvas-box{overflow:auto;background:#f1f4ee;border-radius:7px;text-align:center;margin-top:8px}
-.pdf-canvas-box canvas{display:inline-block;max-width:100%;height:auto;vertical-align:top}
-.pdf-empty{padding:18px;background:#f1f5ed;border-radius:6px}
-.pdf-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.question-passage{margin:0 0 14px;padding:12px 15px;border:1px solid var(--line);border-left:3px solid #6f9f89;background:#f4f8f2;border-radius:6px;white-space:pre-line}
 .note{font-size:.87rem;color:var(--muted)}
 .result-line{font-weight:750}
 #archive{margin-top:0}
-@media(max-width:850px){.era-list,.concepts{grid-template-columns:repeat(2,minmax(0,1fr))}.quiz-grid{grid-template-columns:1fr}}
+@media(max-width:850px){.era-list,.concepts{grid-template-columns:repeat(2,minmax(0,1fr))}.question-layout.with-paper{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.site-bar{min-height:61px;gap:8px}.site-brand{font-size:.99rem}.site-nav{gap:9px}.site-nav a{font-size:.79rem}.hero{grid-template-columns:1fr;gap:15px}.era-list,.concepts{grid-template-columns:1fr}.quiz-head{align-items:start}.lesson-toolbar{gap:7px}}

@@ -1,5 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm ci --omit=optional --ignore-scripts",
   "buildCommand": "node scripts/build.mjs",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "regions": ["icn1"],
+  "functions": {
+    "api/paper.mjs": {
+      "maxDuration": 60
+    }
+  }
 }
